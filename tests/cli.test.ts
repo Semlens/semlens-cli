@@ -1,9 +1,11 @@
 import assert from "node:assert/strict"
-import { spawnSync } from "node:child_process"
-import { mkdtemp, readFile, rm } from "node:fs/promises"
+import { spawn, spawnSync } from "node:child_process"
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises"
+import { createServer } from "node:http"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { test } from "node:test"
+import { pathToFileURL } from "node:url"
 import { crc32 } from "node:zlib"
 
 // The package source is supplied by the reviewed export, not duplicated in the
@@ -139,6 +141,75 @@ test("offline doctor rejects a CLI contract below the server minimum", () => {
   assert.equal(doctor.status, 1, doctor.stderr)
   const report = JSON.parse(doctor.stdout)
   assert.equal(report.checks.find((check: { name: string }) => check.name === "CLI version")?.status, "fail")
+})
+
+async function runBuiltDoctor(directory: string, endpoint: string) {
+  const preload = join(directory, "doctor-fetch.mjs")
+  await writeFile(preload, `
+    const originalFetch = globalThis.fetch;
+    globalThis.fetch = (url, init) => {
+      if (String(url).startsWith('https://auth.example.test/')) return Promise.resolve(Response.json({
+        issuer: 'https://auth.example.test/auth', code_challenge_methods_supported: ['S256'],
+        client_id_metadata_document_supported: true,
+      }));
+      if (!String(url).startsWith('http://127.0.0.1:')) throw new Error('Unexpected external fixture request');
+      return originalFetch(url, init);
+    };
+  `)
+  const manifest = (await import(manifestModuleUrl)).SEMLENS_MCP_SERVER_MANIFEST
+  const args = ["--import", pathToFileURL(preload).href, "package/dist/index.js",
+    "mcp", "doctor", "--endpoint", endpoint, "--json",
+    "--plugin-version", manifest.compatibility.minimumPluginVersion,
+    "--skills-version", manifest.compatibility.minimumSkillsVersion]
+  return new Promise<{ code: number | null; stdout: string }>((resolve, reject) => {
+    const child = spawn(process.execPath, args, { timeout: 30_000, stdio: ["ignore", "pipe", "pipe"], env: {
+      PATH: process.env.PATH, SystemRoot: process.env.SystemRoot, HOME: directory, USERPROFILE: directory,
+      TMPDIR: directory, TMP: directory, TEMP: directory, NODE_ENV: "test",
+    } })
+    let stdout = "", stderr = ""
+    child.stdout.on("data", chunk => { stdout += chunk })
+    child.stderr.on("data", chunk => { stderr += chunk })
+    child.on("error", reject)
+    child.on("close", code => {
+      if (!stdout.trim()) reject(new Error(`Built doctor produced no JSON: ${stderr.slice(0, 2000)}`))
+      else resolve({ code, stdout })
+    })
+  })
+}
+
+test("built doctor refuses metadata and authentication redirects without breaking discovery", { timeout: 105_000 }, async () => {
+  for (const scenario of ["metadata", "auth", "normal"] as const) {
+    let endpoint = "", targetRequests = 0
+    const metadata = () => ({ resource: endpoint, authorization_servers: ["https://auth.example.test/auth"] })
+    const server = createServer((request, response) => {
+      if (request.url === "/redirect-target") {
+        targetRequests++; response.writeHead(200, { "content-type": "application/json" })
+        response.end(JSON.stringify(metadata())); return
+      }
+      const isMetadata = request.url?.includes("oauth-protected-resource")
+      if ((scenario === "metadata" && isMetadata) || (scenario === "auth" && request.url === "/api/mcp")) {
+        response.writeHead(307, { location: "/redirect-target" }); response.end(); return
+      }
+      response.writeHead(isMetadata ? 200 : 401, { "content-type": "application/json" })
+      response.end(isMetadata ? JSON.stringify(metadata()) : "")
+    })
+    await new Promise<void>(resolve => server.listen(0, "127.0.0.1", resolve))
+    const address = server.address()
+    assert.ok(address && typeof address !== "string")
+    endpoint = `http://127.0.0.1:${address.port}/api/mcp`
+    const directory = await mkdtemp(join(tmpdir(), "semlens-built-doctor-"))
+    try {
+      const result = await runBuiltDoctor(directory, endpoint)
+      assert.equal(targetRequests, 0, `built doctor must not follow ${scenario} redirects`)
+      assert.equal(result.code, scenario === "normal" ? 0 : 1, result.stdout)
+      const report = JSON.parse(result.stdout) as { checks: Array<{ status: string }> }
+      assert.equal(report.checks.some(check => check.status === "fail"), scenario !== "normal")
+    } finally {
+      server.closeAllConnections()
+      await new Promise<void>((resolve, reject) => server.close(error => error ? reject(error) : resolve()))
+      await rm(directory, { recursive: true })
+    }
+  }
 })
 
 test("login and generic-call dispatch reject malformed input before credentials or network", () => {

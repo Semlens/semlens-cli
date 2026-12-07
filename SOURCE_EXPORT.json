@@ -42,7 +42,7 @@
     },
     {
       "path": "package-lock.json",
-      "sha256": "1502b6a60e8e5ada53604757ad868f1da6810aafa609e0b3b77f96ea0df8553b"
+      "sha256": "1d8d72e47707f7d5173c1cadd706e5d4b02ca97b52092c42ac2f40fcf1ea5608"
     },
     {
       "path": "package.json",
@@ -58,11 +58,11 @@
     },
     {
       "path": "package/README.md",
-      "sha256": "e91cf9f517c40aed54b98f989d4d788f73a3abeddbb0f4a4e9c1c907cb4fd448"
+      "sha256": "458f166b4bd809ee367076142002d1dcb2840f93458b8f14936ccd57f2a5699c"
     },
     {
       "path": "package/package.json",
-      "sha256": "62690533bb9c21e900cf223edaaaee6f6734cebc2aa45f7f424c7ff44e930c41"
+      "sha256": "308f0867e088951b4aab7ee3a73626e4a75c4311c1c9cdd318201958fb3a87f6"
     },
     {
       "path": "package/skills/semlens-mcp/SKILL.md",
@@ -110,7 +110,7 @@
     },
     {
       "path": "package/src/index.ts",
-      "sha256": "2d80f82a58fb59f79d96a7e96d8abd175732063ce7fc094421bb91d1a291a4ea"
+      "sha256": "36fe4b036badc6c277f3da431431ac7600c3e0a35f87052be6455a56defdf2db"
     },
     {
       "path": "package/src/manifest.ts",
@@ -150,7 +150,7 @@
     },
     {
       "path": "package/src/public-compatibility.ts",
-      "sha256": "66ab4e581ae1b3a3dec52df7e8246ad2f0f2d0e7a29f24969554ae378563cd17"
+      "sha256": "98debbe1aee63ed2f3ea4841b34ae3e9a2a64aac61e297cde3b9fd5b42323cc1"
     },
     {
       "path": "package/src/safe-mcp-url.ts",
@@ -178,7 +178,7 @@
     },
     {
       "path": "tests/cli.test.ts",
-      "sha256": "4d62c859d93fab077a93d0f498c300b94ec33b24f07597e16eadaec2ac480153"
+      "sha256": "455b8e4d10010c32ea8110f79e55f72f948b8e91e5069f1f2abc72e12d6ac420"
     },
     {
       "path": "tests/deny-keyring-loader.mjs",
@@ -195,7 +195,7 @@
   ],
   "schemaVersion": 1,
   "source": {
-    "commit": "8ac7db41a156edac495061e52384a8d890984fde",
+    "commit": "2ae806c6680a6bd191576c4eca18a742504c6b6f",
     "repository": "ga6es/desk-rules",
     "root": "packages/cli"
   }

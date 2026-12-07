@@ -292,6 +292,7 @@ async function fetchWithTimeout(url: string, init: RequestInit = {}) {
   try {
     const response = await fetch(url, {
       ...init,
+      redirect: "error",
       headers: { accept: "application/json" },
       signal: controller.signal,
     })

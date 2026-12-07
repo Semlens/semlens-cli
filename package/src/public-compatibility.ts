@@ -140,9 +140,9 @@ export const SEMLENS_PUBLIC_COMPATIBILITY = {
     serverName: "semlens-mcp",
     versions: {
         cli: {
-            current: "0.5.9",
+            current: "0.5.10",
             minimumCompatible: "0.5.0",
-            published: "0.5.8",
+            published: "0.5.9",
         },
         plugin: {
             current: "0.5.2",
