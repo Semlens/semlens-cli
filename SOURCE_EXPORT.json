@@ -195,7 +195,7 @@
   ],
   "schemaVersion": 1,
   "source": {
-    "commit": "c1fd5f347cc42e0617cae937112fdf8267da2062",
+    "commit": "2ae806c6680a6bd191576c4eca18a742504c6b6f",
     "repository": "ga6es/desk-rules",
     "root": "packages/cli"
   }
