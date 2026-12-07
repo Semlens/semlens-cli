@@ -42,7 +42,7 @@
     },
     {
       "path": "package-lock.json",
-      "sha256": "cc150818866b1e5928bc005c538b03967f00f734c49c099526d07ae7a7d4539d"
+      "sha256": "1d8d72e47707f7d5173c1cadd706e5d4b02ca97b52092c42ac2f40fcf1ea5608"
     },
     {
       "path": "package.json",
@@ -195,7 +195,7 @@
   ],
   "schemaVersion": 1,
   "source": {
-    "commit": "952b9b6848b27849dac8c0807d2392eda3a6ee0a",
+    "commit": "c1fd5f347cc42e0617cae937112fdf8267da2062",
     "repository": "ga6es/desk-rules",
     "root": "packages/cli"
   }
